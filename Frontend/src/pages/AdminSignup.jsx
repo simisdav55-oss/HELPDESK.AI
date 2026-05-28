@@ -120,6 +120,24 @@ function AdminSignup() {
             return;
         }
 
+        // Re-validate password since user could have modified fields via devtools
+        // after passing step 1 validation
+        if (!formData.password || !formData.confirmPassword) {
+            setError("Password fields must be filled in.");
+            return;
+        }
+        const pwError = validatePassword(formData.password);
+        if (pwError) {
+            setError(pwError);
+            window.scrollTo(0, 0);
+            return;
+        }
+        if (formData.password !== formData.confirmPassword) {
+            setError("Passwords do not match.");
+            window.scrollTo(0, 0);
+            return;
+        }
+
         try {
             // Trigger Supabase Signup
             await signup(
